@@ -15,42 +15,57 @@ use Runalyze\DEM\Exception\InvalidArgumentException;
 
 class SRTM4Provider extends AbstractGeoTIFFProvider
 {
-    /** @var int */
-    const MAX_LATITUDE = 60;
+    /**
+     * @var int
+     */
+    public const MAX_LATITUDE = 60;
 
-    /** @var int */
-    const MAX_LONGITUDE = 180;
+    /**
+     * @var int
+     */
+    public const MAX_LONGITUDE = 180;
 
-    /** @var float */
-    const DEGREES_PER_TILE = 5.0;
+    /**
+     * @var float
+     */
+    public const DEGREES_PER_TILE = 5.0;
 
-    /** @var float */
+    /**
+     * @var float
+     */
     protected $CurrentTileHorizontalReference;
 
-    /** @var float */
+    /**
+     * @var float
+     */
     protected $CurrentTileVerticalReference;
 
-    /** @var float top left latitude */
+    /**
+     * @var float top left latitude
+     */
     protected $CurrentTileLatitude;
 
-    /** @var float top left longitude */
+    /**
+     * @var float top left longitude
+     */
     protected $CurrentTileLongitude;
 
-    /** @var string */
+    /**
+     * @var string
+     */
     protected $FilenameFormat = 'srtm_%02d_%02d.tif';
 
-    /** @var GeoTIFFReader */
+    /**
+     * @var GeoTIFFReader
+     */
     protected $ResourceReader;
 
-    public function initResourceReader()
+    public function initResourceReader(): void
     {
         $this->ResourceReader = new GeoTIFFReader();
     }
 
-    /**
-     * @param $format
-     */
-    public function setFilenameFormat($format)
+    public function setFilenameFormat(string $format): void
     {
         $this->FilenameFormat = $format;
     }
@@ -58,10 +73,9 @@ class SRTM4Provider extends AbstractGeoTIFFProvider
     /**
      * @param  float                    $latitude
      * @param  float                    $longitude
-     * @return string
      * @throws InvalidArgumentException
      */
-    protected function getFilenameFor($latitude, $longitude)
+    protected function getFilenameFor($latitude, $longitude): string
     {
         $this->loadTileReferencesFor($latitude, $longitude);
 
@@ -72,7 +86,7 @@ class SRTM4Provider extends AbstractGeoTIFFProvider
      * @param float $latitude
      * @param float $longitude
      */
-    protected function loadTileReferencesFor($latitude, $longitude)
+    protected function loadTileReferencesFor($latitude, $longitude): void
     {
         if (fmod($latitude, static::DEGREES_PER_TILE) === 0.0) {
             $this->CurrentTileVerticalReference = (static::MAX_LATITUDE - $latitude) / static::DEGREES_PER_TILE + 1;
@@ -97,9 +111,9 @@ class SRTM4Provider extends AbstractGeoTIFFProvider
     /**
      * @param  float   $latitude
      * @param  float   $longitude
-     * @return float[] array(row, col)
+     * @return array{float, float} array(row, col)
      */
-    protected function getExactRowAndColFor($latitude, $longitude)
+    protected function getExactRowAndColFor($latitude, $longitude): array
     {
         return $this->ResourceReader->getExactRowAndColFor(
             abs($this->CurrentTileLatitude - abs($latitude)) / static::DEGREES_PER_TILE,

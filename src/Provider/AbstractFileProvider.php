@@ -18,32 +18,45 @@ abstract class AbstractFileProvider implements ProviderInterface
 {
     use GuessInvalidValuesTrait;
 
-    /** @var int */
-    const MAX_LATITUDE = 90;
+    /**
+     * @var int
+     */
+    public const MAX_LATITUDE = 90;
 
-    /** @var int */
-    const MAX_LONGITUDE = 180;
+    /**
+     * @var int
+     */
+    public const MAX_LONGITUDE = 180;
 
-    /** @var string */
+    /**
+     * @var string
+     */
     protected $PathToFiles;
 
-    /** @var resource */
+    /**
+     * @var resource
+     */
     protected $FileResource;
 
-    /** @var string|bool */
+    /**
+     * @var string|bool
+     */
     protected $CurrentFilename = false;
 
-    /** @var InterpolationInterface|null */
+    /**
+     * @var InterpolationInterface|null
+     */
     protected $Interpolation;
 
-    /** @var ResourceReaderInterface */
+    /**
+     * @var ResourceReaderInterface
+     */
     protected $ResourceReader;
 
     /**
-     * @param string                      $pathToFiles
-     * @param InterpolationInterface|null $interpolation
+     * @param string $pathToFiles
      */
-    public function __construct($pathToFiles, InterpolationInterface $interpolation = null)
+    public function __construct($pathToFiles, ?InterpolationInterface $interpolation = null)
     {
         $this->PathToFiles = $pathToFiles;
         $this->Interpolation = $interpolation;
@@ -52,43 +65,40 @@ abstract class AbstractFileProvider implements ProviderInterface
         $this->initResourceReader();
     }
 
-    private function addSlashToPathIfNotThere()
+    private function addSlashToPathIfNotThere(): void
     {
-        if (substr($this->PathToFiles, -1) !== '/') {
+        if (! str_ends_with($this->PathToFiles, '/')) {
             $this->PathToFiles .= '/';
         }
     }
 
-    /**
-     * @param InterpolationInterface $interpolation
-     */
-    public function setInterpolation(InterpolationInterface $interpolation)
+    public function setInterpolation(InterpolationInterface $interpolation): void
     {
         $this->Interpolation = $interpolation;
     }
 
-    public function removeInterpolation()
+    public function removeInterpolation(): void
     {
         $this->Interpolation = null;
     }
 
     /**
-     * @param  array                    $latitudeLongitudes array(array($lat, $lng), ...)
+     * @param array<mixed> $latitudeLongitudes
      * @return bool
      * @throws InvalidArgumentException
      */
     public function hasDataFor(array $latitudeLongitudes)
     {
         foreach ($latitudeLongitudes as $location) {
-            if (!is_array($location) || count($location) !== 2) {
+            if (! is_array($location) || count($location) !== 2) {
                 throw new InvalidArgumentException('Locations must be arrays of two values.');
             }
 
-            if (!$this->locationIsInBounds($location[0], $location[1])) {
+            if (! $this->locationIsInBounds($location[0], $location[1])) {
                 return false;
             }
 
-            if (!file_exists($this->PathToFiles.$this->getFilenameFor($location[0], $location[1]))) {
+            if (! file_exists($this->PathToFiles . $this->getFilenameFor($location[0], $location[1]))) {
                 return false;
             }
         }
@@ -104,8 +114,8 @@ abstract class AbstractFileProvider implements ProviderInterface
     protected function locationIsInBounds($latitude, $longitude)
     {
         return
-            ($latitude > -static::MAX_LATITUDE) && ($latitude <= static::MAX_LATITUDE) &&
-            ($longitude > -static::MAX_LONGITUDE) && ($longitude < static::MAX_LONGITUDE)
+            ($latitude > -static::MAX_LATITUDE) && ($latitude <= static::MAX_LATITUDE)
+            && ($longitude > -static::MAX_LONGITUDE) && ($longitude < static::MAX_LONGITUDE)
         ;
     }
 
@@ -114,14 +124,14 @@ abstract class AbstractFileProvider implements ProviderInterface
      */
     public function usesInterpolation()
     {
-        return null !== $this->Interpolation;
+        return $this->Interpolation !== null;
     }
 
     /**
      * @param  float[]                   $latitudes
      * @param  float[]                   $longitudes
-     * @return array                     elevations [m] can be false if nothing retrieved
-     * @throws InvalidArgumentException;
+     * @return array<int|bool>                     elevations [m] can be false if nothing retrieved
+     * @throws InvalidArgumentException
      */
     public function getElevations(array $latitudes, array $longitudes)
     {
@@ -148,7 +158,7 @@ abstract class AbstractFileProvider implements ProviderInterface
      * @param  float                     $latitude
      * @param  float                     $longitude
      * @return int|bool                  elevation [m] can be false if nothing retrieved
-     * @throws InvalidArgumentException;
+     * @throws InvalidArgumentException
      */
     public function getElevation($latitude, $longitude)
     {
@@ -156,12 +166,16 @@ abstract class AbstractFileProvider implements ProviderInterface
             return false;
         }
 
-        if (!$this->locationIsInBounds($latitude, $longitude)) {
+        if (! $this->locationIsInBounds($latitude, $longitude)) {
             throw new InvalidArgumentException(
-                sprintf('Location (%f, %f) is out of bounds ([-%f, %f], [-%f, %f]).',
-                    $latitude, $longitude,
-                    static::MAX_LATITUDE, static::MAX_LATITUDE,
-                    static::MAX_LONGITUDE, static::MAX_LONGITUDE
+                sprintf(
+                    'Location (%f, %f) is out of bounds ([-%f, %f], [-%f, %f]).',
+                    $latitude,
+                    $longitude,
+                    static::MAX_LATITUDE,
+                    static::MAX_LATITUDE,
+                    static::MAX_LONGITUDE,
+                    static::MAX_LONGITUDE
                 )
             );
         }
@@ -182,10 +196,10 @@ abstract class AbstractFileProvider implements ProviderInterface
      */
     protected function getElevationFromResource($latitude, $longitude)
     {
-        list($exactRowValue, $exactColValue) = $this->getExactRowAndColFor($latitude, $longitude);
+        [$exactRowValue, $exactColValue] = $this->getExactRowAndColFor($latitude, $longitude);
 
-        if (!$this->usesInterpolation()) {
-            return $this->getElevationFor(round($exactRowValue), round($exactColValue));
+        if (! $this->usesInterpolation()) {
+            return $this->getElevationFor((int) round($exactRowValue), (int) round($exactColValue));
         }
 
         return $this->getInterpolatedElevationFor($exactRowValue, $exactColValue);
@@ -198,8 +212,8 @@ abstract class AbstractFileProvider implements ProviderInterface
      */
     protected function getInterpolatedElevationFor($exactRowValue, $exactColValue)
     {
-        $row = floor($exactRowValue);
-        $col = floor($exactColValue);
+        $row = (int) floor($exactRowValue);
+        $col = (int) floor($exactColValue);
 
         $elevationOnBoundingBox = [
             $this->getElevationFor($row, $col),
@@ -224,12 +238,12 @@ abstract class AbstractFileProvider implements ProviderInterface
      */
     abstract protected function getFilenameFor($latitude, $longitude);
 
-    abstract protected function initResourceReader();
+    abstract protected function initResourceReader(): void;
 
     /**
      * @param string $filename
      */
-    abstract protected function openResource($filename);
+    abstract protected function openResource($filename): void;
 
     /**
      * @param  int      $row
@@ -241,7 +255,7 @@ abstract class AbstractFileProvider implements ProviderInterface
     /**
      * @param  float $latitude
      * @param  float $longitude
-     * @return array array(row, col)
+     * @return array{float, float} array(row, col)
      */
     abstract protected function getExactRowAndColFor($latitude, $longitude);
 }

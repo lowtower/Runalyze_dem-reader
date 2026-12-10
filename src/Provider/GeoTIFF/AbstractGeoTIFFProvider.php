@@ -19,9 +19,9 @@ abstract class AbstractGeoTIFFProvider extends AbstractFileProvider
      * @param  string            $filename
      * @throws \RuntimeException
      */
-    protected function openResource($filename)
+    protected function openResource($filename): void
     {
-        $resource = fopen($this->PathToFiles.DIRECTORY_SEPARATOR.$filename, 'rb');
+        $resource = fopen($this->PathToFiles . DIRECTORY_SEPARATOR . $filename, 'rb');
 
         $this->ResourceReader->setResource($resource);
         $this->ResourceReader->readHeader();

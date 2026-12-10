@@ -1,7 +1,7 @@
 # DEM reader
 
 [![Latest Stable Version](https://img.shields.io/packagist/v/runalyze/dem-reader.svg)](https://packagist.org/packages/runalyze/dem-reader)
-[![Build Status](https://travis-ci.org/Runalyze/dem-reader.svg?branch=master)](https://travis-ci.org/Runalyze/dem-reader)
+[![CI](https://github.com/lowtower/Runalyze_dem-reader/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lowtower/Runalyze_dem-reader/actions/workflows/ci.yml)
 [![Code Coverage](https://scrutinizer-ci.com/g/Runalyze/dem-reader/badges/coverage.png?b=master)](https://scrutinizer-ci.com/g/Runalyze/dem-reader/?branch=master)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/Runalyze/dem-reader/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/Runalyze/dem-reader/?branch=master)
 [![MIT License](https://img.shields.io/github/license/twbs/bootlint.svg)](https://github.com/Runalyze/dem-reader/blob/master/LICENSE)

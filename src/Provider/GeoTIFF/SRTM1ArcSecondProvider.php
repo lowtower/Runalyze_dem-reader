@@ -15,19 +15,22 @@ use Runalyze\DEM\Exception\InvalidArgumentException;
 
 class SRTM1ArcSecondProvider extends SRTM4Provider
 {
-    /** @var float */
-    const DEGREES_PER_TILE = 1.0;
+    /**
+     * @var float
+     */
+    public const DEGREES_PER_TILE = 1.0;
 
-    /** @var string */
+    /**
+     * @var string
+     */
     protected $FilenameFormat = '%s%02d_%s%03d.tif';
 
     /**
      * @param  float                    $latitude
      * @param  float                    $longitude
-     * @return string
      * @throws InvalidArgumentException
      */
-    protected function getFilenameFor($latitude, $longitude)
+    protected function getFilenameFor($latitude, $longitude): string
     {
         $this->loadTileReferencesFor($latitude, $longitude);
 
@@ -44,7 +47,7 @@ class SRTM1ArcSecondProvider extends SRTM4Provider
      * @param float $latitude
      * @param float $longitude
      */
-    protected function loadTileReferencesFor($latitude, $longitude)
+    protected function loadTileReferencesFor($latitude, $longitude): void
     {
         $this->CurrentTileVerticalReference = floor($latitude / static::DEGREES_PER_TILE);
         $this->CurrentTileHorizontalReference = floor($longitude / static::DEGREES_PER_TILE);
@@ -56,9 +59,9 @@ class SRTM1ArcSecondProvider extends SRTM4Provider
     /**
      * @param  float   $latitude
      * @param  float   $longitude
-     * @return float[] array(row, col)
+     * @return array{float, float} array(row, col)
      */
-    protected function getExactRowAndColFor($latitude, $longitude)
+    protected function getExactRowAndColFor($latitude, $longitude): array
     {
         return $this->ResourceReader->getExactRowAndColFor(
             abs($this->CurrentTileLatitude + 1 - $latitude) / static::DEGREES_PER_TILE,
