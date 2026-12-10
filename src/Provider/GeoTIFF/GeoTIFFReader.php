@@ -23,69 +23,105 @@ class GeoTIFFReader extends AbstractResourceReader
      * The number of bytes required to hold a TIFF offset address.
      * @var int
      */
-    const LEN_OFFSET = 4;
+    public const LEN_OFFSET = 4;
 
     /**
      * Magic number located at bytes 2-3 which identifies a TIFF file.
      * @var int
      */
-    const MAGIC_TIFF_ID = 42;
+    public const MAGIC_TIFF_ID = 42;
 
-    /** @var int */
-    const TIFF_CONST_STRIPOFSETS = 273;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_STRIPOFSETS = 273;
 
-    /** @var int */
-    const TIFF_CONST_IMAGE_WIDTH = 256;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_IMAGE_WIDTH = 256;
 
-    /** @var int */
-    const TIFF_CONST_IMAGE_LENGTH = 257;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_IMAGE_LENGTH = 257;
 
-    /** @var int */
-    const TIFF_CONST_BITS_PER_SAMPLE = 258;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_BITS_PER_SAMPLE = 258;
 
-    /** @var int */
-    const TIFF_CONST_SAMPLES_PER_PIXEL = 277;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_SAMPLES_PER_PIXEL = 277;
 
-    /** @var int */
-    const TIFF_CONST_ROWS_PER_STRIP = 278;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_ROWS_PER_STRIP = 278;
 
-    /** @var int */
-    const TIFF_CONST_STRIPBYTECOUNTS = 279;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_STRIPBYTECOUNTS = 279;
 
-    /** @var int */
-    const TIFF_CONST_IFD_ENTRY_BYTES = 12;
+    /**
+     * @var int
+     */
+    public const TIFF_CONST_IFD_ENTRY_BYTES = 12;
 
-    /** @var string */
-    const BIG_ENDIAN = 'MM';
+    /**
+     * @var string
+     */
+    public const BIG_ENDIAN = 'MM';
 
-    /** @var string */
-    const LITTLE_ENDIAN = 'II';
+    /**
+     * @var string
+     */
+    public const LITTLE_ENDIAN = 'II';
 
-    /** @var int */
-    const UNKNOWN = -32768;
+    /**
+     * @var int
+     */
+    public const UNKNOWN = -32768;
 
-    /** @var int The number of bytes containing each item of elevation data */
+    /**
+     * @var int The number of bytes containing each item of elevation data
+     */
     protected $BytesPerSample = 2;
 
-    /** @var int 	The number of components per pixel */
+    /**
+     * @var int 	The number of components per pixel
+     */
     protected $SamplesPerPixel = 1;
 
-    /** @var int The number of rows per strip */
+    /**
+     * @var int The number of rows per strip
+     */
     protected $RowsPerStrip = 1;
 
-    /** @var int */
+    /**
+     * @var int
+     */
     protected $NumDataRows;
 
-    /** @var int */
+    /**
+     * @var int
+     */
     protected $NumDataCols;
 
-    /** @var int */
+    /**
+     * @var int
+     */
     protected $StripOffsets;
 
-    /** @var string */
+    /**
+     * @var string
+     */
     protected $ByteOrder;
 
-    public function readHeader()
+    public function readHeader(): void
     {
         $this->checkByteOrderAndTiffIdentifier();
         $this->goToIFDEntries();
@@ -96,7 +132,7 @@ class GeoTIFFReader extends AbstractResourceReader
      * Go to the file header and work out the byte order (bytes 0-1) and TIFF identifier (bytes 2-3).
      * @throws RuntimeException
      */
-    protected function checkByteOrderAndTiffIdentifier()
+    protected function checkByteOrderAndTiffIdentifier(): void
     {
         fseek($this->FileResource, 0);
         $data = unpack('c2chars/vTIFF_ID', fread($this->FileResource, 4));
@@ -115,7 +151,7 @@ class GeoTIFFReader extends AbstractResourceReader
     /**
      * The remaining 4 bytes in the header are the offset to the IFD.
      */
-    protected function goToIFDEntries()
+    protected function goToIFDEntries(): void
     {
         fseek($this->FileResource, 4);
 
@@ -128,7 +164,7 @@ class GeoTIFFReader extends AbstractResourceReader
     /**
      * Read IFD entries which (the number of entries in each is in the first two bytes).
      */
-    protected function readIFDEntries()
+    protected function readIFDEntries(): void
     {
         $countFormat = $this->isLittleEndian() ? 'vcount' : 'ncount';
         $countData = unpack($countFormat, fread($this->FileResource, 2));
@@ -160,10 +196,7 @@ class GeoTIFFReader extends AbstractResourceReader
         }
     }
 
-    /**
-     * @return bool
-     */
-    protected function isLittleEndian()
+    protected function isLittleEndian(): bool
     {
         return static::LITTLE_ENDIAN === $this->ByteOrder;
     }
@@ -171,9 +204,9 @@ class GeoTIFFReader extends AbstractResourceReader
     /**
      * @param  float   $relativeLatitude
      * @param  float   $relativeLongitude
-     * @return float[] array(row, col)
+     * @return array{float, float} array(row, col)
      */
-    public function getExactRowAndColFor($relativeLatitude, $relativeLongitude)
+    public function getExactRowAndColFor($relativeLatitude, $relativeLongitude): array
     {
         return [
             $relativeLatitude * ($this->NumDataRows - 1),
@@ -188,7 +221,7 @@ class GeoTIFFReader extends AbstractResourceReader
      */
     public function getElevationFor($row, $col)
     {
-        fseek($this->FileResource, $this->StripOffsets + ceil($row / $this->RowsPerStrip) * static::LEN_OFFSET);
+        fseek($this->FileResource, $this->StripOffsets + (int) ceil($row / $this->RowsPerStrip) * static::LEN_OFFSET);
 
         $firstColumnData = unpack('Voffset', fread($this->FileResource, static::LEN_OFFSET));
 

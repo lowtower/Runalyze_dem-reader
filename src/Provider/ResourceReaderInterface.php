@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Runalyze DEM Reader.
  *
@@ -14,11 +16,11 @@ namespace Runalyze\DEM\Provider;
 interface ResourceReaderInterface
 {
     /**
-     * @param resource $resource
+     * @param resource|false $resource
      */
-    public function setResource($resource);
+    public function setResource($resource): void;
 
-    public function readHeader();
+    public function readHeader(): void;
 
     /**
      * @param  int      $row

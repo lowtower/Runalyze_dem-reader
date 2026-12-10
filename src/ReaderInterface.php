@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Runalyze DEM Reader.
  *
@@ -16,7 +18,7 @@ use Runalyze\DEM\Exception\InvalidArgumentException;
 interface ReaderInterface
 {
     /**
-     * @param  array $latitudeLongitudes array(array($lat, $lng), ...)
+     * @param  array<array{float, float}> $latitudeLongitudes array(array($lat, $lng), ...)
      * @return bool
      */
     public function hasDataFor(array $latitudeLongitudes);
@@ -24,7 +26,7 @@ interface ReaderInterface
     /**
      * @param  float[]                  $latitudes
      * @param  float[]                  $longitudes
-     * @return array                    elevations [m] can be false if nothing retrieved
+     * @return array<int|bool>                    elevations [m] can be false if nothing retrieved
      * @throws InvalidArgumentException
      */
     public function getElevations(array $latitudes, array $longitudes);
