@@ -7,12 +7,35 @@
     "php": ">=8.0"
   },
   "require-dev": {
+    "phpstan/phpstan": "^2.4",
+    "phpstan/phpstan-phpunit": "^2.1",
     "phpunit/phpunit": "^9.0",
-    "friendsofphp/php-cs-fixer": "^3.2"
+    "rector/rector": "^2.9",
+    "symplify/easy-coding-standard": "^13.3"
   },
   "autoload": {
     "psr-4": {
       "Runalyze\\DEM\\": "src/"
     }
+  },
+  "config": {
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "vendor/bin/ecs check --ansi",
+    "lint:fix": "vendor/bin/ecs check --fix --ansi",
+    "rector": "vendor/bin/rector process --dry-run",
+    "rector:fix": "vendor/bin/rector process",
+    "analyse": "vendor/bin/phpstan analyse --configuration=phpstan.dist.neon",
+    "qa": [
+      "@rector",
+      "@lint",
+      "@analyse"
+    ],
+    "fix": [
+      "@rector:fix",
+      "@lint:fix"
+    ],
+    "test": "vendor/bin/phpunit --fail-on-warning --fail-on-risky"
   }
 }

@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   qa:
-    name: QA
+    name: Static analysis & code style
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -21,11 +21,10 @@ jobs:
         with:
           persist-credentials: false
 
-      # The locked PHP-CS-Fixer 3.2.1 requires an older PHP runtime.
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.0'
+          php-version: '8.5'
           coverage: none
           tools: composer
 
@@ -33,13 +32,23 @@ jobs:
         run: composer validate --no-check-publish
 
       - name: Install Composer dependencies
+        id: dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Check PHP syntax
         run: find src -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
 
-      - name: PHP-CS-Fixer
-        run: vendor/bin/php-cs-fixer fix --dry-run --diff --using-cache=no
+      - name: Rector (dry-run)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer rector
+
+      - name: EasyCodingStandard
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer lint
+
+      - name: PHPStan (level 6)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: composer analyse
 
   phpunit:
     name: PHPUnit (PHP ${{ matrix.php }})
@@ -66,4 +75,4 @@ jobs:
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Run PHPUnit
-        run: vendor/bin/phpunit --fail-on-warning --fail-on-risky
+        run: composer test

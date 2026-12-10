@@ -15,24 +15,28 @@ Most unit tests for providers require large testfiles. You can download them the
 $ ./bin/download-testfiles.sh
 ```
 
-## Running Coding Standards Checks
+## Running Quality Checks
 
-This component uses [php-cs-fixer](http://cs.sensiolabs.org/) for coding
-standards checks, and provides configuration for our selected checks.
-`php-cs-fixer` is installed by default via Composer.
-
-To run checks only:
+Install the locked development dependencies with Composer:
 
 ```console
-$ ./vendor/bin/php-cs-fixer fix . -v --diff --dry-run --config-file=.php_cs
+composer install
 ```
 
-To have `php-cs-fixer` attempt to fix problems for you, omit the `--dry-run`
-flag:
+The QA configuration uses Rector, EasyCodingStandard and PHPStan.
 
 ```console
-$ ./vendor/bin/php-cs-fixer fix . -v --diff --config-file=.php_cs
+composer rector
+composer lint
+composer analyse
+composer qa
 ```
 
-If you allow php-cs-fixer to fix CS issues, please re-run the tests to ensure
-they pass, and make sure you add and commit the changes after verification.
+To apply automatic refactoring and formatting locally:
+
+```console
+composer fix
+composer test
+```
+
+Review all changes before committing. Keep the public API and PHP 8.0 compatibility intact. CI runs QA on PHP 8.5 and PHPUnit on PHP 8.0 and 8.5. Tests requiring external GeoTIFF files can be skipped if the files have not been downloaded.
