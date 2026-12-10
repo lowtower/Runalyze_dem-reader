@@ -21,21 +21,21 @@ final class LambdaInterpolationTest extends \PHPUnit\Framework\TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        new LambdaInterpolation(fn(): int => 1);
+        new LambdaInterpolation(fn (): int => 1);
     }
 
     public function testThatInvalidCallsAreDetected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        $Interpolation = new LambdaInterpolation(fn($x, $y, array $elevationOnBoundingBox): int => 1);
+        $Interpolation = new LambdaInterpolation(fn ($x, $y, array $elevationOnBoundingBox): int => 1);
 
         $Interpolation->interpolate(0.5, 0.14, [1, 2, 3]);
     }
 
     public function testConstantClosure(): void
     {
-        $Interpolation = new LambdaInterpolation(fn($x, $y, array $elevationOnBoundingBox): int => 42);
+        $Interpolation = new LambdaInterpolation(fn ($x, $y, array $elevationOnBoundingBox): int => 42);
 
         $this->assertEquals(42, $Interpolation->interpolate(0.314, 0.42, [100, 100, 100, 100]));
     }

@@ -23,7 +23,6 @@ class LambdaInterpolation implements InterpolationInterface
     protected $Lambda;
 
     /**
-     * LambdaInterpolation constructor.
      * @throws InvalidArgumentException
      */
     public function __construct(\Closure $interpolationFunction)

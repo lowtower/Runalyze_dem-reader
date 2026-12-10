@@ -67,7 +67,7 @@ abstract class AbstractFileProvider implements ProviderInterface
 
     private function addSlashToPathIfNotThere(): void
     {
-        if (!str_ends_with($this->PathToFiles, '/')) {
+        if (! str_ends_with($this->PathToFiles, '/')) {
             $this->PathToFiles .= '/';
         }
     }
@@ -83,7 +83,7 @@ abstract class AbstractFileProvider implements ProviderInterface
     }
 
     /**
-     * @param  array<array{float, float}>                    $latitudeLongitudes array(array($lat, $lng), ...)
+     * @param array<mixed> $latitudeLongitudes
      * @return bool
      * @throws InvalidArgumentException
      */

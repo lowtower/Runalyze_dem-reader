@@ -17,10 +17,11 @@ trait GuessInvalidValuesTrait
 {
     /**
      * @param array<int|float|bool> $elevationOnBoundingBox elevation data on [p0, p1, p2, p3]
+     * @param-out array<int|float|bool> $elevationOnBoundingBox
      */
     protected function guessInvalidValuesOnBox(array &$elevationOnBoundingBox): void
     {
-        $validValues = array_filter($elevationOnBoundingBox, fn($val): bool => false !== $val);
+        $validValues = array_filter($elevationOnBoundingBox, fn (int|float|bool $val): bool => $val !== false);
         $numValidValues = count($validValues);
 
         if ($numValidValues > 0) {

@@ -113,7 +113,7 @@ class SRTM4Provider extends AbstractGeoTIFFProvider
      * @param  float   $longitude
      * @return array{float, float} array(row, col)
      */
-    protected function getExactRowAndColFor($latitude, $longitude)
+    protected function getExactRowAndColFor($latitude, $longitude): array
     {
         return $this->ResourceReader->getExactRowAndColFor(
             abs($this->CurrentTileLatitude - abs($latitude)) / static::DEGREES_PER_TILE,

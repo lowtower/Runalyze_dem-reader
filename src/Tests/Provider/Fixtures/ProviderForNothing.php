@@ -26,14 +26,11 @@ class ProviderForNothing implements ProviderInterface
         return false;
     }
 
-    public function setInterpolation(InterpolationInterface $interpolation): void
-    {
-    }
+    public function setInterpolation(InterpolationInterface $interpolation): void {}
 
     /**
      * @param  float    $latitude
      * @param  float    $longitude
-     * @return int|bool elevation [m] can be false if nothing retrieved
      */
     public function getElevation($latitude, $longitude): bool
     {

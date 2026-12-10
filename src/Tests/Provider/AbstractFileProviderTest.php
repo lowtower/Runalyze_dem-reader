@@ -13,15 +13,16 @@ declare(strict_types=1);
 
 namespace Runalyze\DEM\Tests\Provider;
 
+use PHPUnit\Framework\MockObject\MockObject;
 use Runalyze\DEM\Exception\InvalidArgumentException;
 use Runalyze\DEM\Provider\AbstractFileProvider;
 
 final class AbstractFileProviderTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * @var AbstractFileProvider
+     * @var AbstractFileProvider&MockObject
      */
-    protected AbstractFileProvider $Object;
+    protected MockObject $Object;
 
     protected function setUp(): void
     {

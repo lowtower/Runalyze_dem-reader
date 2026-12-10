@@ -61,7 +61,7 @@ class SRTM1ArcSecondProvider extends SRTM4Provider
      * @param  float   $longitude
      * @return array{float, float} array(row, col)
      */
-    protected function getExactRowAndColFor($latitude, $longitude)
+    protected function getExactRowAndColFor($latitude, $longitude): array
     {
         return $this->ResourceReader->getExactRowAndColFor(
             abs($this->CurrentTileLatitude + 1 - $latitude) / static::DEGREES_PER_TILE,

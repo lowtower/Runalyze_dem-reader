@@ -13,43 +13,39 @@ declare(strict_types=1);
 
 namespace Runalyze\DEM\Tests\Provider;
 
-final class GuessInvalidValuesTraitTest extends \PHPUnit\Framework\TestCase
+use PHPUnit\Framework\TestCase;
+use Runalyze\DEM\Provider\GuessInvalidValuesTrait;
+
+final class GuessInvalidValuesTraitTest extends TestCase
 {
-    /**
-     * @var \ReflectionMethod
-     */
-    protected $GuessInvalidValuesOnBoxMethod;
-
-    /**
-     * @var object
-     */
-    protected $Object;
-
-    protected function setUp(): void
-    {
-        $this->Object = $this->getObjectForTrait(\Runalyze\DEM\Provider\GuessInvalidValuesTrait::class);
-        $this->GuessInvalidValuesOnBoxMethod = new \ReflectionMethod($this->Object, 'guessInvalidValuesOnBox');
-        $this->GuessInvalidValuesOnBoxMethod->setAccessible(true);
-    }
-
     public function testEmptyBoundingBox(): void
     {
-        $box = [false, false, false, false];
-        $this->GuessInvalidValuesOnBoxMethod->invokeArgs($this->Object, [&$box]);
-        $this->assertEquals([false, false, false, false], $box);
+        $this->assertSame([false, false, false, false], $this->guessInvalidValues([false, false, false, false]));
     }
 
     public function testBoundingBoxWithAllValidEntries(): void
     {
-        $box = [42, 42, 42, 42];
-        $this->GuessInvalidValuesOnBoxMethod->invokeArgs($this->Object, [&$box]);
-        $this->assertSame([42, 42, 42, 42], $box);
+        $this->assertSame([42, 42, 42, 42], $this->guessInvalidValues([42, 42, 42, 42]));
     }
 
     public function testBoundingBoxWithInvalidEntries(): void
     {
-        $box = [3, false, 42, false];
-        $this->GuessInvalidValuesOnBoxMethod->invokeArgs($this->Object, [&$box]);
-        $this->assertSame([3, 22.5, 42, 22.5], $box);
+        $this->assertSame([3, 22.5, 42, 22.5], $this->guessInvalidValues([3, false, 42, false]));
+    }
+
+    /**
+     * @param array<int|float|bool> $box
+     * @return array<int|float|bool>
+     */
+    private function guessInvalidValues(array $box): array
+    {
+        $provider = new class() {
+            use GuessInvalidValuesTrait {
+                guessInvalidValuesOnBox as public;
+            }
+        };
+        $provider->guessInvalidValuesOnBox($box);
+
+        return $box;
     }
 }
