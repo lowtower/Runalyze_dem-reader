@@ -17,37 +17,32 @@ class LambdaInterpolation implements InterpolationInterface
 {
     use ArgumentsCheckTrait;
 
-    /** @var \Closure */
+    /**
+     * @var \Closure
+     */
     protected $Lambda;
 
     /**
      * LambdaInterpolation constructor.
-     * @param  \Closure                 $interpolationFunction
      * @throws InvalidArgumentException
      */
     public function __construct(\Closure $interpolationFunction)
     {
-        if (!$this->isValidClosure($interpolationFunction)) {
+        if (! $this->isValidClosure($interpolationFunction)) {
             throw new InvalidArgumentException('Provided closure does not fulfill the requirements.');
         }
 
         $this->Lambda = $interpolationFunction;
     }
 
-    /**
-     * @param  \Closure $function
-     * @return bool
-     */
-    protected function isValidClosure(\Closure $function)
+    protected function isValidClosure(\Closure $function): bool
     {
         $Reflection = new \ReflectionFunction($function);
 
-        return 3 === $Reflection->getNumberOfRequiredParameters();
+        return $Reflection->getNumberOfRequiredParameters() === 3;
     }
 
     /**
-     * Interpolate.
-     *
      * p0------------p1
      * |      |
      * |      y
@@ -58,11 +53,11 @@ class LambdaInterpolation implements InterpolationInterface
      *
      * @param  float                    $x                      x position of Z within bounding box, required: $x in [0.0, 1.0]
      * @param  float                    $y                      y position of Z within bounding box, required: $y in [0.0, 1.0]
-     * @param  array                    $elevationOnBoundingBox elevation data on [p0, p1, p2, p3]
+     * @param  array<int|float|bool>                    $elevationOnBoundingBox elevation data on [p0, p1, p2, p3]
      * @return int                      estimated elevation on point Z
      * @throws InvalidArgumentException
      */
-    public function interpolate($x, $y, array $elevationOnBoundingBox)
+    public function interpolate($x, $y, array $elevationOnBoundingBox): mixed
     {
         $this->checkArguments($x, $y, $elevationOnBoundingBox);
 
