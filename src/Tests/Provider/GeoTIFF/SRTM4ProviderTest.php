@@ -30,6 +30,15 @@ class SRTM4ProviderTest extends \PHPUnit\Framework\TestCase
         $this->Provider->setInterpolation(new BilinearInterpolation());
     }
 
+    public function testConstructorAcceptsOptionalInterpolation(): void
+    {
+        $path = __DIR__.self::PATH_TO_FILES;
+
+        $this->assertFalse((new SRTM4Provider($path))->usesInterpolation());
+        $this->assertFalse((new SRTM4Provider($path, null))->usesInterpolation());
+        $this->assertTrue((new SRTM4Provider($path, new BilinearInterpolation()))->usesInterpolation());
+    }
+
     protected function checkFile(string $filename)
     {
         if (!$this->fileIsThere($filename)) {

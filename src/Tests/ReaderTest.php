@@ -27,6 +27,14 @@ class ReaderTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($Reader->hasDataFor([[42.0, 3.14]]));
     }
 
+    public function testReaderAcceptsExplicitNullProvider(): void
+    {
+        $reader = new Reader(null);
+
+        $this->assertSame(0, $reader->numberOfProviders());
+        $this->assertFalse($reader->hasProviders());
+    }
+
     public function testThatReaderWithoutProviderThrowsExceptionInsteadOfInvalidElevations()
     {
         $this->expectException(RuntimeException::class);

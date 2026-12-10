@@ -40,10 +40,9 @@ abstract class AbstractFileProvider implements ProviderInterface
     protected $ResourceReader;
 
     /**
-     * @param string                      $pathToFiles
-     * @param InterpolationInterface|null $interpolation
+     * @param string $pathToFiles
      */
-    public function __construct($pathToFiles, InterpolationInterface $interpolation = null)
+    public function __construct($pathToFiles, ?InterpolationInterface $interpolation = null)
     {
         $this->PathToFiles = $pathToFiles;
         $this->Interpolation = $interpolation;

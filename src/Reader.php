@@ -22,10 +22,7 @@ class Reader implements ReaderInterface
     /** @var bool */
     protected $InvalidFlag = false;
 
-    /**
-     * @param ProviderInterface|null $provider
-     */
-    public function __construct(ProviderInterface $provider = null)
+    public function __construct(?ProviderInterface $provider = null)
     {
         if (null !== $provider) {
             $this->addProvider($provider);
